@@ -1,0 +1,92 @@
+name: Claude bridge
+
+# The Codex sources (AGENTS.md, .agents/, .codex/) are the source of truth.
+# .claude/ and the CLAUDE.md files are generated and checked in, so this guards
+# against the two trees drifting apart.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check-generated-tree:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Verify .claude/ matches the Codex sources
+        run: python3 tools/claude-bridge/build.py --check
+
+      - name: Validate subagent definitions
+        run: |
+          python3 - <<'PY'
+          import pathlib, sys, tomllib
+          bad = []
+          for p in sorted(pathlib.Path(".codex/agents").glob("*.toml")):
+              try:
+                  spec = tomllib.loads(p.read_text())
+              except Exception as exc:
+                  bad.append(f"{p}: {exc}")
+                  continue
+              for key in ("name", "description", "developer_instructions", "sandbox_mode"):
+                  if key not in spec:
+                      bad.append(f"{p}: missing {key}")
+              if spec.get("sandbox_mode") not in ("read-only", "workspace-write"):
+                  bad.append(f"{p}: bad sandbox_mode {spec.get('sandbox_mode')!r}")
+          print(f"checked {len(list(pathlib.Path('.codex/agents').glob('*.toml')))} agents")
+          if bad:
+              print("\n".join(bad)); sys.exit(1)
+          PY
+
+      - name: Validate skill frontmatter
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+          bad = []
+          for p in sorted(pathlib.Path(".agents/skills").glob("*/SKILL.md")):
+              m = re.match(r"^---\n(.*?)\n---\n", p.read_text(), re.S)
+              if not m:
+                  bad.append(f"{p}: no frontmatter"); continue
+              fm = m.group(1)
+              for key in ("name:", "description:"):
+                  if not re.search(rf"^{key}", fm, re.M):
+                      bad.append(f"{p}: missing {key}")
+              if re.search(r"^name:\s*(.+)$", fm, re.M).group(1).strip() != p.parent.name:
+                  bad.append(f"{p}: name does not match directory")
+          print(f"checked {len(list(pathlib.Path('.agents/skills').glob('*/SKILL.md')))} skills")
+          if bad:
+              print("\n".join(bad)); sys.exit(1)
+          PY
+
+      - name: Validate hooks.json and config.toml
+        run: |
+          python3 -c "import json;json.load(open('.codex/hooks.json'));print('hooks.json ok')"
+          python3 -c "import tomllib;tomllib.load(open('.codex/config.toml','rb'));print('config.toml ok')"
+
+      - name: Shell-check hook scripts
+        run: for f in .codex/hooks/*.sh .codex/hooks/lib/*.sh; do bash -n "$f" || exit 1; done
+
+      - name: Check AGENTS.md size budget
+        run: |
+          python3 - <<'PY'
+          import pathlib, sys
+          LIMIT = 32768
+          worst, worst_path = 0, ""
+          root = pathlib.Path("AGENTS.md").stat().st_size
+          for nested in pathlib.Path(".").rglob("AGENTS.md"):
+              if nested == pathlib.Path("AGENTS.md"):
+                  continue
+              total = root + sum(
+                  (pathlib.Path(*nested.parts[:i], "AGENTS.md").stat().st_size
+                   for i in range(1, len(nested.parts))
+                   if pathlib.Path(*nested.parts[:i], "AGENTS.md").exists()), 0)
+              if total > worst:
+                  worst, worst_path = total, str(nested)
+          print(f"worst-case merged AGENTS.md: {worst} bytes ({worst_path}), limit {LIMIT}")
+          sys.exit(1 if worst > LIMIT else 0)
+          PY

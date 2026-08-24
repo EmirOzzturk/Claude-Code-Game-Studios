@@ -1,0 +1,35 @@
+{
+  "ai-code.md": [
+    "src/ai/**"
+  ],
+  "data-files.md": [
+    "assets/data/**"
+  ],
+  "design-docs.md": [
+    "design/gdd/**"
+  ],
+  "engine-code.md": [
+    "src/core/**"
+  ],
+  "gameplay-code.md": [
+    "src/gameplay/**"
+  ],
+  "narrative.md": [
+    "design/narrative/**"
+  ],
+  "network-code.md": [
+    "src/networking/**"
+  ],
+  "prototype-code.md": [
+    "prototypes/**"
+  ],
+  "shader-code.md": [
+    "assets/shaders/**"
+  ],
+  "test-standards.md": [
+    "tests/**"
+  ],
+  "ui-code.md": [
+    "src/ui/**"
+  ]
+}
