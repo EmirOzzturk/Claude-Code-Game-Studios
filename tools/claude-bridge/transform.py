@@ -51,6 +51,7 @@ PAIRS = [
     ("`TodoWrite`", "the **plan tool**"),
     ("TodoWrite", "the plan tool"),
     ("the Read tool", "the file-read tool"),
+    ("Write/Edit tools", "the apply_patch tool"),
     ("the Write tool", "the file-write tool"),
     ("the Edit tool", "the apply_patch tool"),
     ("the Bash tool", "the shell tool"),

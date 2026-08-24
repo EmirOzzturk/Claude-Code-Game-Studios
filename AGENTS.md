@@ -59,7 +59,7 @@ See `docs/COLLABORATIVE-DESIGN-PRINCIPLE.md` for the full protocol and examples.
 │   └── templates/               # 40 document templates
 ├── .codex/                      # Subagent definitions, hooks, project config
 │   ├── agents/                  # 49 subagent TOML definitions
-│   ├── hooks/                   # 12 lifecycle hook scripts
+│   ├── hooks/                   # 13 lifecycle hook scripts
 │   └── hooks.json, config.toml
 ├── src/                         # Game source (core, gameplay, ai, networking, ui, tools)
 ├── assets/                      # Art, audio, vfx, shaders, data
@@ -80,6 +80,7 @@ and your working directory. When you edit any path below from the repo root,
 | When you touch | Read first |
 |----------------|------------|
 | `src/core/**` | `.agents/rules/engine-code.md` |
+| `src/engine/**` | `.agents/rules/engine-code.md` |
 | `src/gameplay/**` | `.agents/rules/gameplay-code.md` |
 | `src/ai/**` | `.agents/rules/ai-code.md` |
 | `src/ui/**` | `.agents/rules/ui-code.md` |
@@ -119,8 +120,10 @@ subagents on its own — delegate explicitly, by name:
 Every studio role authors documents or code, so all 49 run with `sandbox_mode =
 "workspace-write"`. The 15 roles that must never run shell commands — the
 directors, designers and writers — carry an explicit tool boundary in their
-instructions instead. Roster and reporting lines: `.agents/docs/agent-roster.md`
-and `.agents/docs/agent-coordination-map.md`.
+instructions instead. This is a prompt-level workflow boundary, not a hard
+per-agent tool deny in the TOML schema; use approval and hook controls for
+enforcement. Roster and reporting lines: `.agents/docs/agent-roster.md` and
+`.agents/docs/agent-coordination-map.md`.
 
 ### Coordination Rules
 

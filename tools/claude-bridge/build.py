@@ -133,7 +133,7 @@ def main():
         emit(f".claude/rules/{src.name}", head + to_claude(src.read_text()))
 
     # ----------------------------------------------------------------- hooks
-    EVENT_BACK = {"PermissionRequest": "Notification"}
+    EVENT_BACK = {"PermissionRequest": "Notification", "SessionEnd": "Stop"}
     MATCHER_BACK = {"^Bash$": "Bash", "apply_patch": "Write|Edit"}
     SKIP = {"guard-commands.sh"}  # Claude expresses this as permissions.deny
 

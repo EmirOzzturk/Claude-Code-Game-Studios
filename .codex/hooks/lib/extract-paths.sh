@@ -4,7 +4,11 @@
 # Codex routes file writes through apply_patch rather than distinct Write/Edit
 # tools, so the path can appear as tool_input.file_path, tool_input.path, or
 # only inside the patch body ("*** Update File: <path>"). This covers all three.
-INPUT="$1"
+if [ "$#" -gt 0 ]; then
+    INPUT="$1"
+else
+    INPUT=$(cat)
+fi
 
 if command -v jq >/dev/null 2>&1; then
     printf '%s' "$INPUT" | jq -r '

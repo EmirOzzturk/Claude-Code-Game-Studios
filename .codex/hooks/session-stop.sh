@@ -1,5 +1,5 @@
 #!/bin/bash
-# Codex CLI Stop hook: Log session summary when Codex finishes
+# Codex CLI SessionEnd hook: Log session summary when Codex closes a session
 # Records what was worked on for audit trail and sprint tracking
 
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)

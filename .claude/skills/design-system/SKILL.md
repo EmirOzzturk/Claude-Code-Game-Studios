@@ -333,10 +333,10 @@ Context  ->  Questions  ->  Options  ->  Decision  ->  Draft  ->  Approval  ->  
    If the draft appears without the widget, the user is left at a blank prompt
    with no path forward — this is a protocol violation.**
 
-7. **Write**: Use the Edit tool to replace the placeholder with the approved content.
+7. **Write**: Use Write/Edit tools to replace the placeholder with the approved content.
    **CRITICAL**: Always include the section heading in the `old_string` to ensure
    uniqueness — never match `[To be designed]` alone, as multiple sections use the
-   same placeholder and the Edit tool requires a unique match. Use this pattern:
+   same placeholder and Write/Edit tools requires a unique match. Use this pattern:
    ```
    old_string: "## [Section Name]\n\n[To be designed]"
    new_string: "## [Section Name]\n\n[approved content]"

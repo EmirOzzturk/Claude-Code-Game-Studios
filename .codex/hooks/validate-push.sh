@@ -1,7 +1,8 @@
 #!/bin/bash
 # Codex CLI PreToolUse hook: Validates git push commands
 # Warns on pushes to protected branches
-# Exit 0 = allow, Exit 2 = block
+# Exit 0 = allow, Exit 2 = block. Advisory warnings are returned as
+# hookSpecificOutput.additionalContext so exit 0 does not hide them.
 #
 # Input schema (PreToolUse for Bash):
 # { "tool_name": "Bash", "tool_input": { "command": "git push origin main" } }
@@ -37,8 +38,14 @@ for branch in develop main master; do
 done
 
 if [ -n "$MATCHED_BRANCH" ]; then
-    echo "Push to protected branch '$MATCHED_BRANCH' detected." >&2
-    echo "Reminder: Ensure build passes, unit tests pass, and no S1/S2 bugs exist." >&2
+    FEEDBACK="Push to protected branch '$MATCHED_BRANCH' detected. Reminder: ensure build passes, unit tests pass, and no S1/S2 bugs exist."
+    if command -v python3 >/dev/null 2>&1; then
+        CONTEXT="$FEEDBACK" python3 -c 'import json,os;print(json.dumps({"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":os.environ["CONTEXT"]}}))'
+    elif command -v jq >/dev/null 2>&1; then
+        jq -n --arg c "$FEEDBACK" '{hookSpecificOutput:{hookEventName:"PreToolUse",additionalContext:$c}}'
+    else
+        printf '%s\n' "$FEEDBACK" >&2
+    fi
     # Allow the push but warn -- uncomment below to block instead:
     # echo "BLOCKED: Run tests before pushing to $CURRENT_BRANCH" >&2
     # exit 2

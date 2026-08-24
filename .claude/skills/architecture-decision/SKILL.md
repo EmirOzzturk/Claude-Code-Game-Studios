@@ -53,7 +53,7 @@ Enter **retrofit mode**:
      and ask the user to confirm the domain. Then generate the table with verified data.
    - For **GDD Requirements Addressed**: ask — "Which GDD systems motivated this decision?
      What specific requirement in each GDD does this ADR address?"
-   - Append each missing section to the ADR file using the Edit tool.
+   - Append each missing section to the ADR file using Write/Edit tools.
    - **Never modify any existing section.** Only append or fill absent sections.
 6. After adding all missing sections, update the ADR's `## Date` field if it is absent.
 7. Suggest: "Run `/architecture-review` to re-validate coverage now that this ADR

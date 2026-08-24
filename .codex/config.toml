@@ -26,11 +26,11 @@ enabled = true
 # responsive while the orchestration skills fan out.
 max_concurrent_threads_per_session = 4
 
-# Lifecycle hooks are defined in .codex/hooks.json. They are gated behind an
-# opt-in feature flag that Codex reads from your USER config, so this line must
-# also exist in ~/.codex/config.toml for the hooks to run:
+# Lifecycle hooks are defined in .codex/hooks.json. Current Codex releases
+# enable hooks by default. Older clients may require the canonical user-level
+# feature flag below:
 #
 #   [features]
-#   codex_hooks = true
+#   hooks = true
 #
 # Then run /hooks inside Codex once to review and trust them.

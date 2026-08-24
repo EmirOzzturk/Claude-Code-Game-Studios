@@ -36,11 +36,12 @@ sudo pacman -S jq       # Arch
 
 ## Enabling hooks
 
-Hooks are experimental and off by default. In `~/.codex/config.toml`:
+Current Codex releases enable hooks by default. For older clients, add the
+canonical feature flag to `~/.codex/config.toml`:
 
 ```toml
 [features]
-codex_hooks = true
+hooks = true
 ```
 
 Then run `/hooks` inside Codex to review and trust the project's definitions.

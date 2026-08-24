@@ -4,12 +4,13 @@ Hooks are registered in `.codex/hooks.json` and fire automatically once enabled.
 
 ## Enabling them
 
-Codex gates hooks behind an opt-in flag in your **user** config
-(`~/.codex/config.toml`), not the project config:
+Current Codex releases enable hooks by default. Older clients may require the
+canonical feature flag in your **user** config (`~/.codex/config.toml`), not the
+project config:
 
 ```toml
 [features]
-codex_hooks = true
+hooks = true
 ```
 
 Then run `/hooks` inside Codex once to review and trust these definitions.
@@ -30,18 +31,21 @@ review again. Hooks are not available on Windows.
 | `pre-compact.sh` | PreCompact | Before compaction | Dumps session state so it survives summarisation |
 | `post-compact.sh` | PostCompact | After compaction | Reminds the agent to restore state from `active.md` |
 | `notify.sh` | PermissionRequest | Approval needed | Desktop notification on macOS, Linux and Windows |
-| `session-stop.sh` | Stop | Turn ends | Summarises accomplishments and updates the session log |
+| `session-stop.sh` | SessionEnd | Session closes | Summarises accomplishments and updates the session log |
 | `log-agent.sh` | SubagentStart | Subagent spawned | Audit trail start |
 | `log-agent-stop.sh` | SubagentStop | Subagent finishes | Audit trail stop |
 
 ## How the scripts talk to Codex
 
-Codex's hook protocol is a close port of Claude Code's: a JSON payload arrives
-on stdin, JSON comes back on stdout, and **exit 2 blocks** the call regardless
-of what was printed. Two differences shape the scripts here:
+Codex's hook protocol sends a JSON payload on stdin and accepts structured JSON
+on stdout. `PreToolUse` can deny a call with the nested
+`hookSpecificOutput.permissionDecision` response; exit 2 is the fallback way to
+surface blocking feedback. `PostToolUse` runs after the side effect and cannot
+undo an edit. Two details shape the scripts here:
 
-- **Only `deny` is honoured.** Codex parses but rejects `allow`, `ask` and
-  `updatedInput`. `guard-commands.sh` therefore only ever emits `deny`.
+- **The guard uses `deny`.** `ask` is not supported by current Codex releases;
+  `allow` and `updatedInput` are supported in the general protocol, but this
+  project does not use them. `guard-commands.sh` emits only `deny`.
 - **Plain text on stdout is not context.** Scripts that exist to inject context
   (`session-start.sh`, `detect-gaps.sh`, `pre-compact.sh`, `post-compact.sh`)
   are wrapped by `.codex/hooks/lib/emit-context.sh`, which re-publishes their

@@ -16,14 +16,14 @@ Codex loads `AGENTS.md` at startup and discovers the 73 skills in
 `.agents/skills/` automatically. Run `$start` for guided onboarding, or `$help`
 if you are mid-project and unsure what comes next.
 
-Three things are worth doing once, before your first real session:
+Three things are worth checking once, before your first real session:
 
-**1. Enable hooks.** They are experimental and read from your user config, not
-the project's. In `~/.codex/config.toml`:
+**1. Check hooks.** Current Codex releases enable them by default. Older clients
+may require the canonical user-level setting in `~/.codex/config.toml`:
 
 ```toml
 [features]
-codex_hooks = true
+hooks = true
 ```
 
 Then run `/hooks` inside Codex to review and trust the project's definitions.
@@ -44,7 +44,7 @@ lists the skills Codex found, and `/hooks` shows hook trust state.
 | Project instructions | `AGENTS.md` + nested `AGENTS.md` files | Merged root → cwd, 32 KiB budget |
 | Skills | `.agents/skills/<name>/SKILL.md` | `$name` to invoke; also matched implicitly against `description` |
 | Path rules | `.agents/rules/*.md` | Routing table in `AGENTS.md`; mirrored as nested `AGENTS.md` |
-| Subagents | `.codex/agents/*.toml` | 49 roles; never spawned unless you ask |
+| Subagents | `.codex/agents/*.toml` | 49 roles; this workflow delegates explicitly |
 | Hooks | `.codex/hooks.json` + `.codex/hooks/` | 13 scripts across 9 lifecycle events |
 | Project config | `.codex/config.toml` | Sandbox, approvals, subagent concurrency |
 | Shared docs | `.agents/docs/`, `.agents/templates/` | Read on demand by skills |
@@ -57,20 +57,19 @@ session started at the root will not auto-load `src/gameplay/AGENTS.md`. The
 routing table in `AGENTS.md` covers this: read the matching `.agents/rules/`
 file before editing those paths. Or `cd` into the subdirectory first.
 
-**Subagents never self-start.** Codex spawns a subagent only when you ask for
-one. The orchestration skills (`$team-combat`, `$review-all-gdds`, the director
-gates) are written to request delegation explicitly, but if you paraphrase a
-skill's intent in your own words, say so:
+**Delegation is explicit in this workflow.** The orchestration skills
+(`$team-combat`, `$review-all-gdds`, the director gates) request delegation
+explicitly. If you paraphrase a skill's intent in your own words, say so:
 
 > "Have `qa-lead` write the test plan and `qa-tester` write the cases — run them
 > as parallel subagents and summarise both."
 
-**Only `deny` decisions are honoured.** Codex's hook protocol is otherwise a
-close port of Claude Code's — same JSON on stdin, same exit codes, same
-`hookSpecificOutput` shape — but `allow`, `ask` and `updatedInput` are parsed
-and rejected. `guard-commands.sh` therefore replaces the old declarative deny
-list, and `PreToolUse` only intercepts shell calls; file edits are observed
-after the fact through `PostToolUse` on `apply_patch`.
+**The guard uses `deny`.** Current Codex supports the nested
+`hookSpecificOutput.permissionDecision` response for `PreToolUse`; `ask` is not
+supported, while `allow` and `updatedInput` are available to other workflows.
+This project uses `deny` for destructive shell commands. `PreToolUse` handles
+shell calls, while file edits are observed after the fact through
+`PostToolUse` on `apply_patch`.
 
 ## The Claude Code bridge
 

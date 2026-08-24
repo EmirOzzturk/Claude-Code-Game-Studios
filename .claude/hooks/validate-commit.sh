@@ -1,7 +1,9 @@
 #!/bin/bash
 # Claude Code PreToolUse hook: Validates git commit commands
 # Receives JSON on stdin with tool_input.command
-# Exit 0 = allow, Exit 2 = block (stderr shown to Claude)
+# Exit 0 = allow, Exit 2 = block (stderr shown to Claude). Advisory warnings
+# are returned as hookSpecificOutput.additionalContext so exit 0 does not hide
+# them from the model.
 #
 # Input schema (PreToolUse for Bash):
 # { "tool_name": "Bash", "tool_input": { "command": "git commit -m ..." } }
@@ -95,7 +97,14 @@ fi
 
 # Print warnings (non-blocking) and allow commit
 if [ -n "$WARNINGS" ]; then
-    echo -e "=== Commit Validation Warnings ===$WARNINGS\n================================" >&2
+    FEEDBACK=$(printf '=== Commit Validation Warnings ===%b\n================================' "$WARNINGS")
+    if command -v python3 >/dev/null 2>&1; then
+        CONTEXT="$FEEDBACK" python3 -c 'import json,os;print(json.dumps({"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":os.environ["CONTEXT"]}}))'
+    elif command -v jq >/dev/null 2>&1; then
+        jq -n --arg c "$FEEDBACK" '{hookSpecificOutput:{hookEventName:"PreToolUse",additionalContext:$c}}'
+    else
+        printf '%s\n' "$FEEDBACK" >&2
+    fi
 fi
 
 exit 0

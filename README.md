@@ -162,8 +162,9 @@ All hooks fail gracefully if optional tools are missing — nothing breaks, you 
 
 2. **Start a session** — `codex` or `claude`.
 
-   On Codex, enable hooks once in `~/.codex/config.toml` (`[features]` →
-   `codex_hooks = true`), then run `/hooks` to trust them.
+   On current Codex releases hooks are enabled by default. Older clients may
+   require `~/.codex/config.toml` (`[features]` → `hooks = true`); then run
+   `/hooks` to trust them.
    See [docs/CODEX-SETUP.md](docs/CODEX-SETUP.md).
 
 3. **Run the onboarding skill** — `$start` on Codex, `/start` on Claude Code.
@@ -252,18 +253,18 @@ You stay in control. The agents provide structure and expertise, not autonomy.
 |------|---------|--------------|
 | `validate-commit.sh` | PreToolUse (Bash) | Checks for hardcoded values, TODO format, JSON validity, design doc sections — exits early if the command is not `git commit` |
 | `validate-push.sh` | PreToolUse (Bash) | Warns on pushes to protected branches — exits early if the command is not `git push` |
-| `validate-assets.sh` | PostToolUse (Write/Edit) | Validates naming conventions and JSON structure — exits early if the file is not in `assets/` |
+| `validate-assets.sh` | PostToolUse (apply_patch) | Validates naming conventions and JSON structure — exits early if the file is not in `assets/` |
 | `session-start.sh` | Session open | Shows current branch and recent commits for orientation |
 | `detect-gaps.sh` | Session open | Detects fresh projects (suggests `/start`) and missing design docs when code or prototypes exist |
 | `pre-compact.sh` | Before compaction | Preserves session progress notes |
 | `post-compact.sh` | After compaction | Reminds Claude to restore session state from `active.md` |
 | `notify.sh` | Notification event | Shows Windows toast notification via PowerShell |
-| `session-stop.sh` | Session close | Archives `active.md` to session log and records git activity |
+| `session-stop.sh` | SessionEnd | Archives `active.md` to session log and records git activity |
 | `log-agent.sh` | Agent spawned | Audit trail start — logs subagent invocation |
 | `log-agent-stop.sh` | Agent stops | Audit trail stop — completes subagent record |
-| `validate-skill-change.sh` | PostToolUse (Write/Edit) | Advises running `/skill-test` after any `.claude/skills/` change |
+| `validate-skill-change.sh` | PostToolUse (apply_patch) | Advises running `$skill-test` after any `.agents/skills/` change |
 
-> **Note**: `validate-commit.sh`, `validate-assets.sh`, and `validate-skill-change.sh` fire on every Bash/Write tool call and exit immediately (exit 0) when the command or file path is not relevant. This is normal hook behavior — not a performance concern.
+> **Note**: `validate-commit.sh`, `validate-assets.sh`, and `validate-skill-change.sh` fire on every relevant Bash/apply_patch call and exit immediately (exit 0) when the command or file path is not relevant. This is normal hook behavior — not a performance concern.
 
 **Permission rules** in `settings.json` auto-allow safe operations (git status, test runs) and block dangerous ones (force push, `rm -rf`, reading `.env` files).
 

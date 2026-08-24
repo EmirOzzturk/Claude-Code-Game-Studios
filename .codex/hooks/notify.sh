@@ -10,10 +10,10 @@
 INPUT=$(cat)
 
 if command -v jq >/dev/null 2>&1; then
-  MESSAGE=$(printf '%s' "$INPUT" | jq -r '.message // .reason // .tool_name // empty' 2>/dev/null)
+  MESSAGE=$(printf '%s' "$INPUT" | jq -r '.tool_input.description // .permission_request.description // .message // .reason // .tool_name // empty' 2>/dev/null)
 fi
 if [ -z "${MESSAGE:-}" ]; then
-  MESSAGE=$(printf '%s' "$INPUT" | grep -oE '"(message|reason|tool_name)":"[^"]*"' | head -1 | sed 's/.*":"//;s/"$//')
+  MESSAGE=$(printf '%s' "$INPUT" | grep -oE '"(description|message|reason|tool_name)"[[:space:]]*:[[:space:]]*"[^"]*"' | head -1 | sed 's/.*:[[:space:]]*"//;s/"$//')
 fi
 [ -z "$MESSAGE" ] && MESSAGE="Codex needs your attention"
 MESSAGE=$(printf '%s' "$MESSAGE" | head -c 200)

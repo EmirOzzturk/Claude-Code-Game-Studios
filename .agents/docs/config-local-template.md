@@ -7,13 +7,12 @@ is never committed. Project config lives in `.codex/config.toml` and is shared.
 ## What must live in your user config
 
 ```toml
-# Lifecycle hooks are opt-in and read from the user layer only.
+# Older Codex clients may require this user-layer feature flag.
 [features]
-codex_hooks = true
+hooks = true
 ```
 
-Without that block the studio's 13 hooks are silent no-ops. Run `/hooks` once
-afterwards to review and trust them.
+Run `/hooks` once to review and trust the studio's 13 hook definitions.
 
 ## Useful personal overrides
 
@@ -51,7 +50,7 @@ Hooks accumulate across config layers rather than overriding each other, so a
 ```json
 {
   "hooks": {
-    "Stop": [
+    "SessionEnd": [
       { "matcher": "", "hooks": [
         { "type": "command", "command": "bash -c 'echo done at $(date)'", "timeout": 5 }
       ]}

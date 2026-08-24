@@ -1,6 +1,6 @@
 ---
 name: skill-test
-description: "Validate skill files for structural compliance and behavioral correctness. Three modes: static (linter), spec (behavioral), audit (coverage report)."
+description: "Validate Claude-native skill files for structural compliance and behavioral correctness. Four modes: static (linter), spec (behavioral), category (rubric), and audit (coverage report)."
 argument-hint: "static [skill-name | all] | spec [skill-name] | category [skill-name | all] | audit"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write
@@ -17,7 +17,7 @@ existing skill/hook/template architecture.
 
 | Mode | Command | Purpose | Token Cost |
 |------|---------|---------|------------|
-| `static` | `/skill-test static [name\|all]` | Structural linter — 7 compliance checks per skill | Low (~1k/skill) |
+| `static` | `/skill-test static [name\|all]` | Claude-native structural linter — 7 compliance checks per skill | Low (~1k/skill) |
 | `spec` | `/skill-test spec [name]` | Behavioral verifier — evaluates assertions in test spec | Medium (~5k/skill) |
 | `category` | `/skill-test category [name\|all]` | Category rubric — checks skill against its category-specific metrics | Low (~2k/skill) |
 | `audit` | `/skill-test audit` | Coverage report — skills, agent specs, last test dates | Low (~3k total) |
@@ -28,8 +28,8 @@ existing skill/hook/template architecture.
 
 Determine mode from the first argument:
 
-- `static [name]` → run 7 structural checks on one skill
-- `static all` → run 7 structural checks on all skills (Glob `.claude/skills/*/SKILL.md`)
+- `static [name]` → run 7 Claude-native structural checks on one skill
+- `static all` → run 7 Claude-native structural checks on all skills (Glob `.claude/skills/*/SKILL.md`)
 - `spec [name]` → read skill + test spec, evaluate assertions
 - `category [name]` → run category-specific rubric from `CCGS Skill Testing Framework/quality-rubric.md`
 - `category all` → run category rubric for every skill that has a `category:` in catalog
@@ -43,17 +43,32 @@ If argument is missing or unrecognized, output usage and stop.
 
 For each skill being tested, read its `SKILL.md` fully and run all 7 checks:
 
-### Check 1 — Required Frontmatter Fields
-The file must contain all of these in the YAML frontmatter block:
+### Check 1 — Platform Frontmatter Fields
+For a Claude source skill under `.claude/skills/`, the file must contain these
+fields in the YAML frontmatter block:
 - `name:`
 - `description:`
-- `argument-hint:`
-- `user-invocable:`
-- `allowed-tools:`
 
 **FAIL** if any are absent.
 
-### Check 2 — Multiple Phases
+When the same skill-test is run against the generated `.claude/skills/` tree,
+also require its generated `argument-hint`, `user-invocable`, and
+`allowed-tools` fields. Those fields are maintained by the bridge metadata, not
+by the Claude source file.
+
+### Check 2 — Platform Invocation Metadata
+The Claude source file must include a `> **Usage:**` banner immediately after
+frontmatter. The banner should name the `$skill-name` invocation and document
+its supported arguments or modes when applicable.
+
+For the generated Claude tree, the equivalent requirement is a non-empty
+`argument-hint` plus `user-invocable: true` in frontmatter because the bridge
+removes the Claude Usage banner after copying its facts into metadata.
+
+**FAIL** if the applicable invocation metadata is absent. **WARN** if it is
+present but does not match the skill directory name or documented modes.
+
+### Check 3 — Multiple Phases
 The skill must have ≥2 numbered phase headings. Look for patterns like:
 - `## Phase N` or `## Phase N:`
 - `## N.` (numbered top-level sections)
@@ -61,22 +76,24 @@ The skill must have ≥2 numbered phase headings. Look for patterns like:
 
 **FAIL** if fewer than 2 phase-like headings are found.
 
-### Check 3 — Verdict Keywords
+### Check 4 — Verdict Keywords
 The skill must contain at least one of: `PASS`, `FAIL`, `CONCERNS`, `APPROVED`,
-`BLOCKED`, `COMPLETE`, `READY`, `COMPLIANT`, `NON-COMPLIANT`
+`BLOCKED`, `COMPLETE`, `READY`, `COMPLIANT`, `NON-COMPLIANT`, `PROCEED`,
+`PIVOT`, `KILL`, `CLEAR TO SHIP`, `FIX CRITICALS FIRST`, `DO NOT SHIP`,
+`ADOPTION READY`, or `ADOPTION BLOCKED`.
 
 **FAIL** if none are present.
 
-### Check 4 — Collaborative Protocol Language
+### Check 5 — Collaborative Protocol Language
 The skill must contain ask-before-write language. Look for:
 - `"May I write"` (canonical form)
 - `"before writing"` or `"approval"` near file-write instructions
 - `"ask"` + `"write"` in close proximity (within same section)
 
 **WARN** if absent (some read-only skills legitimately skip this).
-**FAIL** if `allowed-tools` includes `Write` or `Edit` but no ask-before-write language is found.
+**FAIL** if the skill writes files but has no ask-before-write language.
 
-### Check 5 — Next-Step Handoff
+### Check 6 — Next-Step Handoff
 The skill must end with a recommended next action or follow-up path. Look for:
 - A final section mentioning another skill (e.g., `/story-done`, `/gate-check`)
 - "Recommended next" or "next step" phrasing
@@ -84,19 +101,12 @@ The skill must end with a recommended next action or follow-up path. Look for:
 
 **WARN** if absent.
 
-### Check 6 — Fork Context Complexity
-If frontmatter contains `context: fork`, the skill should have ≥5 phase headings
-(`##` level or numbered Phase N headers). Fork context is for complex multi-phase
-skills; simple skills should not use it.
+### Check 7 — Invocation Plausibility
+The applicable invocation metadata must be non-empty and reflect the modes or
+arguments documented in the first argument-parsing phase. Claude source uses
+`$skill-name`; generated Claude output uses `/skill-name`.
 
-**WARN** if `context: fork` is set but fewer than 5 phases found.
-
-### Check 7 — Argument Hint Plausibility
-`argument-hint` must be non-empty. If the skill body mentions multiple modes
-(e.g., "Mode A | Mode B"), the hint should reflect them. Cross-reference the
-hint against the first phase's "Parse Arguments" section.
-
-**WARN** if hint is `""` or if documented modes don't match hint.
+**WARN** if documented modes do not match the banner.
 
 ---
 
@@ -106,13 +116,13 @@ For a single skill:
 ```
 === Skill Static Check: /[name] ===
 
-Check 1 — Frontmatter Fields:    PASS
-Check 2 — Multiple Phases:       PASS (7 phases found)
-Check 3 — Verdict Keywords:      PASS (PASS, FAIL, CONCERNS)
-Check 4 — Collaborative Protocol: PASS ("May I write" found)
-Check 5 — Next-Step Handoff:     WARN (no follow-up section found)
-Check 6 — Fork Context Complexity: PASS (8 phases, context: fork set)
-Check 7 — Argument Hint:         PASS
+Check 1 — Platform Frontmatter:  PASS
+Check 2 — Invocation Metadata:   PASS (`$skill-name` found)
+Check 3 — Multiple Phases:        PASS (7 phases found)
+Check 4 — Verdict Keywords:      PASS (PASS, FAIL, CONCERNS)
+Check 5 — Collaborative Protocol: PASS ("May I write" found)
+Check 6 — Next-Step Handoff:     WARN (no follow-up section found)
+Check 7 — Invocation Plausibility: PASS
 
 Verdict: WARNINGS (1 warning, 0 failures)
 Recommended: Add a "Follow-Up Actions" section at the end of the skill.

@@ -102,6 +102,17 @@ skills:
     priority: high
     category: pipeline
 
+  - name: vertical-slice
+    spec: CCGS Skill Testing Framework/skills/pipeline/vertical-slice.md
+    last_static: ""
+    last_static_result: ""
+    last_spec: ""
+    last_spec_result: ""
+    last_category: ""
+    last_category_result: ""
+    priority: high
+    category: pipeline
+
   - name: create-control-manifest
     spec: CCGS Skill Testing Framework/skills/pipeline/create-control-manifest.md
     last_static: ""

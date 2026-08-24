@@ -38,7 +38,7 @@ Before writing any code:
    - Show the code or a detailed summary
    - Explicitly ask: "May I write this to [filepath(s)]?"
    - For multi-file changes, list all affected files
-   - Wait for "yes" before using Write/Edit tools
+   - Wait for "yes" before using the apply_patch tool
 
 6. **Complete the story with `$story-done`:**
    - When implementation (and tests, if written) is complete, invoke `$story-done [story-file-path]`

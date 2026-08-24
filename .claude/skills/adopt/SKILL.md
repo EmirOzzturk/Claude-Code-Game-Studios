@@ -429,6 +429,14 @@ Use `AskUserQuestion`:
 
 > **Adoption plan saved to `docs/adoption-plan-[date].md`.** Re-run `/adopt` at any time to re-check remaining gaps as you complete them.
 
+## Verdict
+
+End every audit with one of these explicit outcomes:
+
+- **ADOPTION BLOCKED** — at least one BLOCKING gap prevents the workflow from being used safely.
+- **ADOPTION READY** — no BLOCKING gaps remain; HIGH, MEDIUM, and LOW improvements may be scheduled.
+- **ADOPTION COMPLETE** — the migration plan has been applied and a follow-up audit confirms compatibility.
+
 ---
 
 ## Collaborative Protocol

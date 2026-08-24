@@ -1,10 +1,12 @@
 # Hook Input/Output Schemas
 
-This documents the JSON payloads each Claude Code hook receives on stdin for every event type.
+This documents the JSON payloads each Claude Code hook receives on stdin for
+the events used by the generated Claude Code tree.
 
 ## PreToolUse
 
-Fired before a tool is executed. Can **allow** (exit 0) or **block** (exit 2).
+Fired before a tool is executed. A hook can allow the call with exit 0 or block
+it with exit 2 and a message on stderr.
 
 ### PreToolUse: Bash
 
@@ -57,22 +59,10 @@ Fired before a tool is executed. Can **allow** (exit 0) or **block** (exit 2).
 
 ## PostToolUse
 
-Fired after a tool completes. **Cannot block** (exit code ignored for blocking). Stderr messages are shown as warnings.
+Fired after a tool completes. **Cannot undo or prevent the side effect.** Exit 2
+can surface feedback to the model, but it is not a pre-execution block.
 
-### PostToolUse: Write
-
-```json
-{
-  "tool_name": "Write",
-  "tool_input": {
-    "file_path": "assets/data/enemy_stats.json",
-    "content": "{\"goblin\": {\"health\": 50}}"
-  },
-  "tool_output": "File written successfully"
-}
-```
-
-### PostToolUse: Edit
+### PostToolUse: Write/Edit
 
 ```json
 {
@@ -98,24 +88,32 @@ Fired when a subagent is spawned via the Task tool.
 }
 ```
 
+## SubagentStop
+
+Fired when a subagent finishes. The payload contains the agent name and
+completion status when available.
+
 ## SessionStart
 
-Fired when a Claude Code session begins. **No stdin input** — the hook just runs and its stdout is shown to Claude as context.
+Fired when a Claude Code session begins. **No stdin input** — the hook runs and
+its stdout is shown to Claude as context.
 
 ## PreCompact
 
-Fired before context window compression. **No stdin input** — the hook runs to save state before compression occurs.
+Fired before context window compression. **No stdin input** — the hook saves
+state before compression occurs.
 
 ## Stop
 
-Fired when the Claude Code session ends. **No stdin input** — the hook runs for cleanup and logging.
+Fired when the Claude Code session ends. **No stdin input** — the hook runs for
+cleanup and logging.
 
 ## Exit Code Reference
 
 | Exit Code | Meaning | Applicable Events |
 |-----------|---------|-------------------|
 | 0 | Allow / Success | All events |
-| 2 | Block (stderr shown to Claude) | PreToolUse only |
+| 2 | Block/feedback (stderr shown to Claude) | PreToolUse blocks; PostToolUse reports feedback only |
 | Other | Treated as error, tool proceeds | All events |
 
 ## Notes

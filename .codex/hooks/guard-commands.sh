@@ -2,8 +2,8 @@
 # PreToolUse (shell) — the Codex port of the old settings.json permissions.deny
 # list. Codex has no declarative deny list; blocking is done here instead.
 #
-# Emits {"permissionDecision":"deny", ...} for destructive or secret-leaking
-# commands. Codex acts on "deny" only, so everything else exits silently.
+# Emits the documented PreToolUse hookSpecificOutput deny response for
+# destructive or secret-leaking commands. Everything else exits silently.
 
 INPUT=$(cat)
 
@@ -16,9 +16,9 @@ fi
 
 deny() {
     if command -v python3 >/dev/null 2>&1; then
-        REASON="$1" python3 -c 'import json,os;print(json.dumps({"permissionDecision":"deny","permissionDecisionReason":os.environ["REASON"]}))'
+        REASON="$1" python3 -c 'import json,os;print(json.dumps({"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":os.environ["REASON"]}}))'
     else
-        printf '{"permissionDecision":"deny","permissionDecisionReason":"%s"}\n' "$1"
+        printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$1"
     fi
     exit 0
 }
