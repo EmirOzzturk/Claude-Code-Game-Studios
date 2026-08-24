@@ -9,6 +9,10 @@
 Thumbs.db
 Desktop.ini
 
+# === Codex Local ===
+AGENTS.override.md
+.codex/config.local.toml
+
 # === Claude Code Local ===
 .claude/settings.local.json
 CLAUDE.local.md

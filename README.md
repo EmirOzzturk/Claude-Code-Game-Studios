@@ -1,7 +1,7 @@
 <p align="center">
   <h1 align="center">Claude Code Game Studios</h1>
   <p align="center">
-    Turn a single Claude Code session into a full game development studio.
+    Turn a single Codex or Claude Code session into a full game development studio.
     <br />
     49 agents. 73 skills. One coordinated AI team.
   </p>
@@ -9,11 +9,12 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
-  <a href=".claude/agents"><img src="https://img.shields.io/badge/agents-49-blueviolet" alt="49 Agents"></a>
-  <a href=".claude/skills"><img src="https://img.shields.io/badge/skills-73-green" alt="73 Skills"></a>
-  <a href=".claude/hooks"><img src="https://img.shields.io/badge/hooks-12-orange" alt="12 Hooks"></a>
-  <a href=".claude/rules"><img src="https://img.shields.io/badge/rules-11-red" alt="11 Rules"></a>
-  <a href="https://docs.anthropic.com/en/docs/claude-code"><img src="https://img.shields.io/badge/built%20for-Claude%20Code-f5f5f5?logo=anthropic" alt="Built for Claude Code"></a>
+  <a href=".codex/agents"><img src="https://img.shields.io/badge/agents-49-blueviolet" alt="49 Agents"></a>
+  <a href=".agents/skills"><img src="https://img.shields.io/badge/skills-73-green" alt="73 Skills"></a>
+  <a href=".codex/hooks"><img src="https://img.shields.io/badge/hooks-13-orange" alt="13 Hooks"></a>
+  <a href=".agents/rules"><img src="https://img.shields.io/badge/rules-11-red" alt="11 Rules"></a>
+  <a href="https://developers.openai.com/codex"><img src="https://img.shields.io/badge/built%20for-Codex-412991?logo=openai" alt="Built for Codex"></a>
+  <a href="https://docs.anthropic.com/en/docs/claude-code"><img src="https://img.shields.io/badge/also-Claude%20Code-f5f5f5?logo=anthropic" alt="Also Claude Code"></a>
   <a href="https://www.buymeacoffee.com/donchitos3"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support%20this%20project-FFDD00?logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee"></a>
   <a href="https://github.com/sponsors/Donchitos"><img src="https://img.shields.io/badge/GitHub%20Sponsors-Support%20this%20project-ea4aaa?logo=githubsponsors&logoColor=white" alt="GitHub Sponsors"></a>
 </p>
@@ -42,6 +43,7 @@ The result: you still make every decision, but now you have a team that asks the
 - [Design Philosophy](#design-philosophy)
 - [Customization](#customization)
 - [Platform Support](#platform-support)
+- [Codex Setup](docs/CODEX-SETUP.md)
 - [Community](#community)
 - [Supporting This Project](#supporting-this-project)
 - [License](#license)
@@ -54,7 +56,7 @@ The result: you still make every decision, but now you have a team that asks the
 |----------|-------|-------------|
 | **Agents** | 49 | Specialized subagents across design, programming, art, audio, narrative, QA, and production |
 | **Skills** | 73 | Slash commands for every workflow phase (`/start`, `/design-system`, `/create-epics`, `/create-stories`, `/dev-story`, `/story-done`, etc.) |
-| **Hooks** | 12 | Automated validation on commits, pushes, asset changes, session lifecycle, agent audit trail, and gap detection |
+| **Hooks** | 13 | Automated validation on commits, pushes, asset changes, session lifecycle, agent audit trail, gap detection, and a destructive-command guard |
 | **Rules** | 11 | Path-scoped coding standards enforced when editing gameplay, engine, AI, UI, network code, and more |
 | **Templates** | 41 | Document templates for GDDs, UX specs, ADRs, sprint plans, HUD design, accessibility, and more |
 
@@ -93,6 +95,9 @@ The template includes agent sets for all three major engines. Use the set that m
 | **Unreal Engine 5** | `unreal-specialist` | GAS, Blueprints, Replication, UMG/CommonUI |
 
 ## Slash Commands
+
+Skills are invoked as `$name` in Codex and `/name` in Claude Code. The tables
+below use the Claude Code form; substitute `$` for `/` on Codex.
 
 Type `/` in Claude Code to access all 73 skills:
 
@@ -134,10 +139,15 @@ Type `/` in Claude Code to access all 73 skills:
 
 ## Getting Started
 
+The studio runs on **Codex** and **Claude Code** from the same sources. Codex is
+the source of truth; the Claude Code tree is generated from it and checked in,
+so either tool works out of the box.
+
 ### Prerequisites
 
 - [Git](https://git-scm.com/)
-- [Claude Code](https://docs.anthropic.com/en/docs/claude-code) (`npm install -g @anthropic-ai/claude-code`)
+- Either [Codex CLI](https://developers.openai.com/codex) (`npm install -g @openai/codex`)
+  or [Claude Code](https://docs.anthropic.com/en/docs/claude-code) (`npm install -g @anthropic-ai/claude-code`)
 - **Recommended**: [jq](https://jqlang.github.io/jq/) (for hook validation) and Python 3 (for JSON validation)
 
 All hooks fail gracefully if optional tools are missing — nothing breaks, you just lose validation.
@@ -150,18 +160,23 @@ All hooks fail gracefully if optional tools are missing — nothing breaks, you 
    cd my-game
    ```
 
-2. **Open Claude Code** and start a session:
-   ```bash
-   claude
-   ```
+2. **Start a session** — `codex` or `claude`.
 
-3. **Run `/start`** — the system asks where you are (no idea, vague concept,
-   clear design, existing work) and guides you to the right workflow. No assumptions.
+   On Codex, enable hooks once in `~/.codex/config.toml` (`[features]` →
+   `codex_hooks = true`), then run `/hooks` to trust them.
+   See [docs/CODEX-SETUP.md](docs/CODEX-SETUP.md).
+
+3. **Run the onboarding skill** — `$start` on Codex, `/start` on Claude Code.
+   It asks where you are (no idea, vague concept, clear design, existing work)
+   and guides you to the right workflow. No assumptions.
 
    Or jump directly to a specific skill if you already know what you need:
-   - `/brainstorm` — explore game ideas from scratch
-   - `/setup-engine godot 4.6` — configure your engine if you already know
-   - `/project-stage-detect` — analyze an existing project
+
+   | Codex | Claude Code | What it does |
+   |-------|-------------|--------------|
+   | `$brainstorm` | `/brainstorm` | Explore game ideas from scratch |
+   | `$setup-engine godot 4.6` | `/setup-engine godot 4.6` | Configure your engine |
+   | `$project-stage-detect` | `/project-stage-detect` | Analyze an existing project |
 
 ## Upgrading
 
@@ -172,17 +187,21 @@ versions, and which files are safe to overwrite vs. which need a manual merge.
 ## Project Structure
 
 ```
-CLAUDE.md                           # Master configuration
-.claude/
-  settings.json                     # Hooks, permissions, safety rules
-  agents/                           # 49 agent definitions (markdown + YAML frontmatter)
-  skills/                           # 73 slash commands (subdirectory per skill)
-  hooks/                            # 12 hook scripts (bash, cross-platform)
+AGENTS.md                           # Master configuration (source of truth)
+.agents/                            # Portable agent content
+  skills/                           # 73 skills (subdirectory per skill)
   rules/                            # 11 path-scoped coding standards
-  statusline.sh                     # Status line script (context%, model, stage, epic breadcrumb)
+  templates/                        # 40 document templates
+  memory/                           # Per-agent long-term notes
   docs/
-    workflow-catalog.yaml           # 7-phase pipeline definition (read by /help)
-    templates/                      # 41 document templates
+    workflow-catalog.yaml           # 7-phase pipeline definition (read by $help)
+.codex/                             # Codex wiring
+  agents/                           # 49 subagent definitions (TOML)
+  hooks/                            # 13 hook scripts (bash) + lib/ adapters
+  hooks.json                        # Lifecycle hook registration
+  config.toml                       # Sandbox, approvals, subagent concurrency
+.claude/                            # GENERATED — Claude Code tree, do not edit
+tools/claude-bridge/                # Generates .claude/ from the sources above
 src/                                # Game source code
 assets/                             # Art, audio, VFX, shaders, data files
 design/                             # GDDs, narrative docs, level designs
@@ -191,6 +210,14 @@ tests/                              # Test suites (unit, integration, performanc
 tools/                              # Build and pipeline tools
 prototypes/                         # Throwaway prototypes (isolated from src/)
 production/                         # Sprint plans, milestones, release tracking
+```
+
+`src/`, `design/`, `docs/` and the rule-scoped subdirectories carry their own
+`AGENTS.md`, which Codex merges on the path from the repo root to your working
+directory. Regenerate the Claude Code tree after any change:
+
+```bash
+python3 tools/claude-bridge/build.py
 ```
 
 ## How It Works
@@ -279,7 +306,26 @@ This is a **template**, not a locked framework. Everything is meant to be custom
 
 ## Platform Support
 
-Primary development and testing on **Windows 10** with Git Bash. All hooks use POSIX-compatible patterns (`grep -E`, not `grep -P`) and include fallbacks for missing tools, so they should run on macOS and Linux. The `notify.sh` hook uses PowerShell for Windows toast notifications and is a no-op elsewhere — desktop notifications on macOS/Linux are not yet wired. Cross-platform testing is ongoing; please file issues for any platform-specific breakage.
+### Agent platforms
+
+| | Skills | Subagents | Path rules | Hooks |
+|---|---|---|---|---|
+| **Codex** | 73 (`$name`) | 49 (`.codex/agents/*.toml`) | Nested `AGENTS.md` + routing table | 13, opt-in, not on Windows |
+| **Claude Code** | 73 (`/name`) | 49 (`.claude/agents/*.md`) | `paths:` frontmatter, per file | 12, always on |
+
+Two behaviours differ enough to be worth knowing: Codex merges `AGENTS.md` on
+the path from the repo root to your working directory rather than per edited
+file, and Codex never spawns a subagent unless you ask for one.
+[docs/CODEX-SETUP.md](docs/CODEX-SETUP.md) covers both, plus the bridge that
+keeps the two trees in sync.
+
+### Operating systems
+
+Developed and tested on **macOS**, **Linux** and **Windows 10** with Git Bash.
+All hooks use POSIX-compatible patterns (`grep -E`, not `grep -P`) and include
+fallbacks for missing tools. Desktop notifications work on all three. Codex
+hooks do not run on Windows — use WSL2 or the Claude Code tree there. Please
+file issues for any platform-specific breakage.
 
 ## Community
 
