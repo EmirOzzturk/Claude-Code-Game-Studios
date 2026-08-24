@@ -1,0 +1,36 @@
+# Project configuration for Claude Code Game Studios.
+#
+# Codex merges config layers: CLI flags > trusted project config > profile >
+# user config (~/.codex/config.toml) > system > defaults. Keys that touch
+# credentials or auth providers are ignored here by design and must live in
+# your user config.
+
+# Agents write inside the workspace but never reach the network on their own.
+sandbox_mode = "workspace-write"
+
+# Pause for approval on anything the sandbox would block. The studio workflow is
+# approval-driven by design (see the Collaboration Protocol in AGENTS.md), so do
+# not relax this to "never" without a reason.
+approval_policy = "on-request"
+
+# Root AGENTS.md plus the nested ones on the path to your cwd must fit in this
+# budget. The current set peaks around 12 KB, leaving room for project growth.
+project_doc_max_bytes = 32768
+
+[sandbox_workspace_write]
+network_access = false
+
+[agents]
+enabled = true
+# Six is the platform ceiling; four keeps a review-heavy studio session
+# responsive while the orchestration skills fan out.
+max_concurrent_threads_per_session = 4
+
+# Lifecycle hooks are defined in .codex/hooks.json. They are gated behind an
+# opt-in feature flag that Codex reads from your USER config, so this line must
+# also exist in ~/.codex/config.toml for the hooks to run:
+#
+#   [features]
+#   codex_hooks = true
+#
+# Then run /hooks inside Codex once to review and trust them.
